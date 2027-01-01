@@ -1,0 +1,45 @@
+[package]
+name = "heron-tex"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "Apache-2.0"
+authors = ["Softshell"]
+description = "A TeX compiler that drafts readable papers from local files or S3-compatible storage."
+repository = "https://github.com/ColbySawyer7/heron-tex"
+homepage = "https://github.com/ColbySawyer7/heron-tex"
+readme = "README.md"
+keywords = ["tex", "latex", "s3", "compiler", "wasm"]
+categories = ["parser-implementations", "text-processing", "wasm"]
+include = ["src/**", "tests/**", "examples/**", "README.md", "LICENSE", "Cargo.toml", "Cargo.lock"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["s3", "cli"]
+s3 = ["dep:object_store", "dep:tokio", "dep:futures"]
+cli = ["s3", "dep:clap"]
+wasm = ["dep:wasm-bindgen", "dep:serde-wasm-bindgen", "dep:js-sys", "dep:console_error_panic_hook"]
+
+[dependencies]
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+object_store = { version = "0.12", optional = true, default-features = false, features = ["aws"] }
+tokio = { version = "1", optional = true, features = ["rt-multi-thread", "macros"] }
+futures = { version = "0.3", optional = true }
+clap = { version = "4", optional = true, features = ["derive", "env"] }
+wasm-bindgen = { version = "0.2", optional = true }
+serde-wasm-bindgen = { version = "0.6", optional = true }
+js-sys = { version = "0.3", optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+
+[[bin]]
+name = "heron-tex"
+path = "src/bin/heron-tex.rs"
+required-features = ["cli"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
