@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/ColbySawyer7/heron-tex/security/advisories/new
+    about: Report a vulnerability privately to the maintainer.

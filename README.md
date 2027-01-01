@@ -77,6 +77,10 @@ wasm-pack build --release --target web -- --no-default-features --features wasm
 
 GitHub Actions runs format, Clippy, tests, MSRV, and the WASM build on every push and pull request. Tag `vX.Y.Z` to cut a GitHub Release with CLI binaries and the WASM package. Set the `CARGO_REGISTRY_TOKEN` repository secret to publish that tag to crates.io.
 
+## Contributing
+
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and review. [@ColbySawyer7](https://github.com/ColbySawyer7) is the only pull request reviewer for now. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues through [SECURITY.md](SECURITY.md).
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
