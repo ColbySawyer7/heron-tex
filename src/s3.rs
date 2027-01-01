@@ -45,9 +45,36 @@ impl S3Project {
         self
     }
 
+    /// Point the project at Cloudflare R2. Region defaults to `auto`.
+    pub fn with_r2_account(self, account_id: impl AsRef<str>) -> Self {
+        let account_id = account_id.as_ref().trim();
+        self.with_endpoint(format!("https://{account_id}.r2.cloudflarestorage.com"))
+    }
+
     pub fn with_region(mut self, region: impl Into<String>) -> Self {
         self.region = Some(region.into());
         self
+    }
+
+    /// Endpoint from the project, then `AWS_ENDPOINT_URL`, `R2_ENDPOINT`, or `R2_ACCOUNT_ID`.
+    pub fn resolved_endpoint(&self) -> Option<String> {
+        first_nonempty([
+            self.endpoint.clone(),
+            env_value("AWS_ENDPOINT_URL"),
+            env_value("R2_ENDPOINT"),
+            env_value("R2_ACCOUNT_ID").map(|account| format!("https://{account}.r2.cloudflarestorage.com")),
+        ])
+    }
+
+    /// Region from the project. Custom endpoints default to `auto`. AWS uses `AWS_REGION`.
+    pub fn resolved_region(&self) -> Option<String> {
+        if let Some(region) = first_nonempty([self.region.clone()]) {
+            return Some(region);
+        }
+        if self.resolved_endpoint().is_some() {
+            return Some("auto".to_string());
+        }
+        first_nonempty([env_value("AWS_REGION"), env_value("AWS_DEFAULT_REGION")])
     }
 
     pub async fn compile(&self, entrypoint: &str) -> Result<PrettyDocument> {
@@ -57,10 +84,10 @@ impl S3Project {
 
     pub async fn open(&self) -> Result<S3Store> {
         let mut builder = AmazonS3Builder::from_env().with_bucket_name(&self.bucket);
-        if let Some(region) = &self.region {
+        if let Some(region) = self.resolved_region() {
             builder = builder.with_region(region);
         }
-        if let Some(endpoint) = &self.endpoint {
+        if let Some(endpoint) = self.resolved_endpoint() {
             builder = builder.with_endpoint(endpoint);
         }
         if let Some(key) = &self.access_key_id {
@@ -74,9 +101,6 @@ impl S3Project {
         }
         if self.allow_http {
             builder = builder.with_allow_http(true);
-        }
-        if self.endpoint.as_deref().is_some_and(|value| value.contains("r2.cloudflarestorage.com")) && self.region.is_none() {
-            builder = builder.with_region("auto");
         }
         let store = builder.build()?;
         Ok(S3Store {
@@ -100,7 +124,6 @@ impl S3Store {
             ObjectPath::from(format!("{}{clean}", self.prefix))
         }
     }
-
 }
 
 impl ProjectStore for S3Store {
@@ -147,6 +170,14 @@ fn normalize_prefix(prefix: &str) -> String {
     } else {
         format!("{clean}/")
     }
+}
+
+fn env_value(name: &str) -> Option<String> {
+    std::env::var(name).ok().map(|value| value.trim().to_string()).filter(|value| !value.is_empty())
+}
+
+fn first_nonempty<const N: usize>(values: [Option<String>; N]) -> Option<String> {
+    values.into_iter().flatten().find(|value| !value.is_empty())
 }
 
 fn block_on<T: Send>(future: impl std::future::Future<Output = Result<T>> + Send) -> Result<T> {

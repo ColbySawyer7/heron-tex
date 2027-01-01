@@ -6,12 +6,39 @@ The compiled PDF remains the typeset record. This crate drafts the paper: macros
 
 ## Install
 
+Copy and run:
+
 ```bash
-cargo add heron-tex
-cargo install heron-tex
+cargo install --git https://github.com/ColbySawyer7/heron-tex --locked
 ```
 
-## Compile from files
+Add it to a Rust project:
+
+```bash
+cargo add --git https://github.com/ColbySawyer7/heron-tex heron-tex
+```
+
+## Use the CLI
+
+```bash
+heron-tex compile main.tex --dir ./paper
+```
+
+Compile from S3 with the usual AWS credentials:
+
+```bash
+heron-tex s3 main.tex --uri s3://papers/attention
+```
+
+Compile from Cloudflare R2. Region defaults to `auto`:
+
+```bash
+export AWS_ACCESS_KEY_ID=...
+export AWS_SECRET_ACCESS_KEY=...
+heron-tex s3 main.tex --uri s3://papers/attention --r2-account "$R2_ACCOUNT_ID"
+```
+
+## Use the library
 
 ```rust
 use heron_tex::{parse_pretty_document, PrettySource};
@@ -23,23 +50,17 @@ let doc = parse_pretty_document(
 );
 ```
 
-## Compile from S3
+Read a project from R2:
 
 ```rust
 use heron_tex::{compile_s3, S3Project};
 
 let project = S3Project::from_uri("s3://papers/attention/")?
-    .with_endpoint("https://<accountid>.r2.cloudflarestorage.com")
-    .with_region("auto");
+    .with_r2_account("<accountid>");
 let doc = compile_s3(&project, "main.tex").await?;
 ```
 
-Credentials come from the standard AWS environment variables, or from `S3Project` fields. Custom endpoints cover R2, MinIO, and other S3-compatible stores.
-
-```bash
-heron-tex compile main.tex --dir ./paper
-heron-tex s3 main.tex --uri s3://papers/attention --endpoint "$R2_ENDPOINT"
-```
+Credentials come from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, or from `S3Project` fields. `AWS_ENDPOINT_URL`, `R2_ENDPOINT`, and `R2_ACCOUNT_ID` are enough to point the compiler at a custom store. Custom endpoints default the region to `auto`.
 
 ## WASM
 
