@@ -1,14 +1,20 @@
 use std::collections::HashSet;
 
 pub fn at(source: &str, index: usize) -> char {
-    source.get(index..).and_then(|rest| rest.chars().next()).unwrap_or('\0')
+    source
+        .get(index..)
+        .and_then(|rest| rest.chars().next())
+        .unwrap_or('\0')
 }
 
 pub fn prev(source: &str, index: usize) -> char {
     if index == 0 {
         return '\0';
     }
-    source.get(..index).and_then(|rest| rest.chars().next_back()).unwrap_or('\0')
+    source
+        .get(..index)
+        .and_then(|rest| rest.chars().next_back())
+        .unwrap_or('\0')
 }
 
 pub fn bump(source: &str, index: usize) -> usize {
@@ -20,7 +26,9 @@ pub fn bump(source: &str, index: usize) -> usize {
 }
 
 pub fn starts_with(source: &str, index: usize, token: &str) -> bool {
-    source.get(index..).is_some_and(|rest| rest.starts_with(token))
+    source
+        .get(index..)
+        .is_some_and(|rest| rest.starts_with(token))
 }
 
 pub fn is_letter(ch: char) -> bool {
@@ -194,29 +202,39 @@ pub fn find_unescaped(source: &str, token: char, from: usize) -> Option<usize> {
 
 pub fn command_arity(name: &str) -> i32 {
     match name {
-        "href" | "textcolor" | "colorbox" | "hyperref" | "setlength" | "addtolength" | "setcounter"
-        | "addtocounter" | "settowidth" | "rule" | "parbox" | "raisebox" | "scalebox" | "resizebox"
-        | "rotatebox" => 2,
+        "href" | "textcolor" | "colorbox" | "hyperref" | "setlength" | "addtolength"
+        | "setcounter" | "addtocounter" | "settowidth" | "rule" | "parbox" | "raisebox"
+        | "scalebox" | "resizebox" | "rotatebox" => 2,
         "specialrule" | "multirow" | "multicolumn" => 3,
-        "color" | "pagecolor" | "vspace" | "hspace" | "label" | "index" | "pagestyle" | "thispagestyle"
-        | "phantom" | "hphantom" | "vphantom" | "includegraphics" | "url" | "nolinkurl" | "cite" | "ref"
-        | "mbox" | "hbox" | "fbox" => 1,
-        _ if style_command(name).is_some() || cite_command(name) || ref_command(name) || link_command(name) => {
+        "color" | "pagecolor" | "vspace" | "hspace" | "label" | "index" | "pagestyle"
+        | "thispagestyle" | "phantom" | "hphantom" | "vphantom" | "includegraphics" | "url"
+        | "nolinkurl" | "cite" | "ref" | "mbox" | "hbox" | "fbox" => 1,
+        _ if style_command(name).is_some()
+            || cite_command(name)
+            || ref_command(name)
+            || link_command(name) =>
+        {
             if name == "href" || name == "hyperref" {
                 2
             } else {
                 1
             }
         }
-        _ if zero_arg(name) || drop_command(name) || symbol(name).is_some() || name.contains('@') => 0,
+        _ if zero_arg(name)
+            || drop_command(name)
+            || symbol(name).is_some()
+            || name.contains('@') =>
+        {
+            0
+        }
         _ => 1,
     }
 }
 
 pub fn style_command(name: &str) -> Option<&'static str> {
     Some(match name {
-        "emph" | "textit" | "textsl" | "textnormal" | "textrm" | "textsf" | "textup" | "textsuperscript"
-        | "textsubscript" | "mbox" | "hbox" | "fbox" => "emph",
+        "emph" | "textit" | "textsl" | "textnormal" | "textrm" | "textsf" | "textup"
+        | "textsuperscript" | "textsubscript" | "mbox" | "hbox" | "fbox" => "emph",
         "textbf" => "bold",
         "textsc" => "smallcaps",
         "texttt" => "code",
@@ -238,8 +256,20 @@ pub fn decl_command(name: &str) -> Option<&'static str> {
 pub fn cite_command(name: &str) -> bool {
     matches!(
         name,
-        "cite" | "citep" | "citet" | "citeauthor" | "citeyear" | "citealp" | "citealt" | "parencite"
-            | "textcite" | "autocite" | "footcite" | "Cite" | "Citep" | "Citet"
+        "cite"
+            | "citep"
+            | "citet"
+            | "citeauthor"
+            | "citeyear"
+            | "citealp"
+            | "citealt"
+            | "parencite"
+            | "textcite"
+            | "autocite"
+            | "footcite"
+            | "Cite"
+            | "Citep"
+            | "Citet"
     )
 }
 
@@ -302,26 +332,79 @@ pub fn symbol(name: &str) -> Option<&'static str> {
 pub fn accent(mark: &str, letter: &str) -> Option<String> {
     let table: &[(&str, &str)] = match mark {
         "'" => &[
-            ("a", "á"), ("e", "é"), ("i", "í"), ("o", "ó"), ("u", "ú"), ("y", "ý"),
-            ("A", "Á"), ("E", "É"), ("I", "Í"), ("O", "Ó"), ("U", "Ú"), ("c", "ć"),
-            ("n", "ń"), ("s", "ś"), ("z", "ź"),
+            ("a", "á"),
+            ("e", "é"),
+            ("i", "í"),
+            ("o", "ó"),
+            ("u", "ú"),
+            ("y", "ý"),
+            ("A", "Á"),
+            ("E", "É"),
+            ("I", "Í"),
+            ("O", "Ó"),
+            ("U", "Ú"),
+            ("c", "ć"),
+            ("n", "ń"),
+            ("s", "ś"),
+            ("z", "ź"),
         ],
         "`" => &[
-            ("a", "à"), ("e", "è"), ("i", "ì"), ("o", "ò"), ("u", "ù"),
-            ("A", "À"), ("E", "È"), ("I", "Ì"), ("O", "Ò"), ("U", "Ù"),
+            ("a", "à"),
+            ("e", "è"),
+            ("i", "ì"),
+            ("o", "ò"),
+            ("u", "ù"),
+            ("A", "À"),
+            ("E", "È"),
+            ("I", "Ì"),
+            ("O", "Ò"),
+            ("U", "Ù"),
         ],
         "^" => &[
-            ("a", "â"), ("e", "ê"), ("i", "î"), ("o", "ô"), ("u", "û"),
-            ("A", "Â"), ("E", "Ê"), ("I", "Î"), ("O", "Ô"), ("U", "Û"),
+            ("a", "â"),
+            ("e", "ê"),
+            ("i", "î"),
+            ("o", "ô"),
+            ("u", "û"),
+            ("A", "Â"),
+            ("E", "Ê"),
+            ("I", "Î"),
+            ("O", "Ô"),
+            ("U", "Û"),
         ],
         "\"" => &[
-            ("a", "ä"), ("e", "ë"), ("i", "ï"), ("o", "ö"), ("u", "ü"), ("y", "ÿ"),
-            ("A", "Ä"), ("E", "Ë"), ("I", "Ï"), ("O", "Ö"), ("U", "Ü"),
+            ("a", "ä"),
+            ("e", "ë"),
+            ("i", "ï"),
+            ("o", "ö"),
+            ("u", "ü"),
+            ("y", "ÿ"),
+            ("A", "Ä"),
+            ("E", "Ë"),
+            ("I", "Ï"),
+            ("O", "Ö"),
+            ("U", "Ü"),
         ],
-        "~" => &[("a", "ã"), ("n", "ñ"), ("o", "õ"), ("A", "Ã"), ("N", "Ñ"), ("O", "Õ")],
+        "~" => &[
+            ("a", "ã"),
+            ("n", "ñ"),
+            ("o", "õ"),
+            ("A", "Ã"),
+            ("N", "Ñ"),
+            ("O", "Õ"),
+        ],
         "=" => &[("a", "ā"), ("e", "ē"), ("i", "ī"), ("o", "ō"), ("u", "ū")],
         "." => &[("z", "ż"), ("Z", "Ż")],
-        "v" => &[("c", "č"), ("s", "š"), ("z", "ž"), ("C", "Č"), ("S", "Š"), ("Z", "Ž"), ("r", "ř"), ("e", "ě")],
+        "v" => &[
+            ("c", "č"),
+            ("s", "š"),
+            ("z", "ž"),
+            ("C", "Č"),
+            ("S", "Š"),
+            ("Z", "Ž"),
+            ("r", "ř"),
+            ("e", "ě"),
+        ],
         "u" => &[("a", "ă"), ("g", "ğ")],
         "H" => &[("o", "ő"), ("u", "ű")],
         "c" => &[("c", "ç"), ("C", "Ç"), ("s", "ş")],
@@ -329,14 +412,31 @@ pub fn accent(mark: &str, letter: &str) -> Option<String> {
         "r" => &[("a", "å"), ("u", "ů")],
         _ => return None,
     };
-    table.iter().find(|(key, _)| *key == letter).map(|(_, value)| (*value).to_string())
+    table
+        .iter()
+        .find(|(key, _)| *key == letter)
+        .map(|(_, value)| (*value).to_string())
 }
 
 pub fn math_env(name: &str) -> bool {
     matches!(
         name,
-        "equation" | "equation*" | "align" | "align*" | "alignat" | "alignat*" | "gather" | "gather*"
-            | "multline" | "multline*" | "eqnarray" | "eqnarray*" | "displaymath" | "flalign" | "flalign*" | "split"
+        "equation"
+            | "equation*"
+            | "align"
+            | "align*"
+            | "alignat"
+            | "alignat*"
+            | "gather"
+            | "gather*"
+            | "multline"
+            | "multline*"
+            | "eqnarray"
+            | "eqnarray*"
+            | "displaymath"
+            | "flalign"
+            | "flalign*"
+            | "split"
     )
 }
 
@@ -349,14 +449,25 @@ pub fn quote_env(name: &str) -> bool {
 }
 
 pub fn code_env(name: &str) -> bool {
-    matches!(name, "verbatim" | "verbatim*" | "lstlisting" | "minted" | "alltt")
+    matches!(
+        name,
+        "verbatim" | "verbatim*" | "lstlisting" | "minted" | "alltt"
+    )
 }
 
 pub fn theorem_env(name: &str) -> bool {
     matches!(
         name,
-        "theorem" | "lemma" | "proposition" | "corollary" | "definition" | "remark" | "example" | "claim"
-            | "proof" | "conjecture"
+        "theorem"
+            | "lemma"
+            | "proposition"
+            | "corollary"
+            | "definition"
+            | "remark"
+            | "example"
+            | "claim"
+            | "proof"
+            | "conjecture"
     )
 }
 
@@ -364,38 +475,184 @@ pub fn theorem_env(name: &str) -> bool {
 pub fn wrap_env(name: &str) -> bool {
     matches!(
         name,
-        "center" | "flushleft" | "flushright" | "minipage" | "samepage" | "sloppypar" | "spacing"
-            | "adjustwidth" | "mdframed" | "tcolorbox" | "block" | "frame" | "small" | "footnotesize"
-            | "scriptsize" | "tiny" | "large" | "Large" | "LARGE" | "huge" | "Huge" | "document"
+        "center"
+            | "flushleft"
+            | "flushright"
+            | "minipage"
+            | "samepage"
+            | "sloppypar"
+            | "spacing"
+            | "adjustwidth"
+            | "mdframed"
+            | "tcolorbox"
+            | "block"
+            | "frame"
+            | "small"
+            | "footnotesize"
+            | "scriptsize"
+            | "tiny"
+            | "large"
+            | "Large"
+            | "LARGE"
+            | "huge"
+            | "Huge"
+            | "document"
     )
 }
 
 fn zero_arg(name: &str) -> bool {
     matches!(
         name,
-        "bfseries" | "mdseries" | "itshape" | "scshape" | "ttfamily" | "rmfamily" | "sffamily" | "centering"
-            | "raggedright" | "raggedleft" | "small" | "footnotesize" | "normalsize" | "large" | "Large"
-            | "LARGE" | "huge" | "Huge" | "tiny" | "scriptsize" | "noindent" | "clearpage" | "newpage"
-            | "pagebreak" | "linebreak" | "newline" | "protect" | "leavevmode" | "selectfont" | "hfill"
-            | "vfill" | "smallskip" | "medskip" | "bigskip" | "sloppy" | "fussy" | "quad" | "qquad"
-            | "indent" | "par" | "maketitle" | "strut" | "today" | "LaTeX" | "TeX" | "ldots" | "dots"
+        "bfseries"
+            | "mdseries"
+            | "itshape"
+            | "scshape"
+            | "ttfamily"
+            | "rmfamily"
+            | "sffamily"
+            | "centering"
+            | "raggedright"
+            | "raggedleft"
+            | "small"
+            | "footnotesize"
+            | "normalsize"
+            | "large"
+            | "Large"
+            | "LARGE"
+            | "huge"
+            | "Huge"
+            | "tiny"
+            | "scriptsize"
+            | "noindent"
+            | "clearpage"
+            | "newpage"
+            | "pagebreak"
+            | "linebreak"
+            | "newline"
+            | "protect"
+            | "leavevmode"
+            | "selectfont"
+            | "hfill"
+            | "vfill"
+            | "smallskip"
+            | "medskip"
+            | "bigskip"
+            | "sloppy"
+            | "fussy"
+            | "quad"
+            | "qquad"
+            | "indent"
+            | "par"
+            | "maketitle"
+            | "strut"
+            | "today"
+            | "LaTeX"
+            | "TeX"
+            | "ldots"
+            | "dots"
     )
 }
 
 const DROP_COMMANDS: &[&str] = &[
-    "label", "index", "vspace", "hspace", "smallskip", "medskip", "bigskip", "noindent", "clearpage",
-    "newpage", "pagebreak", "linebreak", "newline", "centering", "raggedright", "raggedleft", "small",
-    "footnotesize", "normalsize", "large", "Large", "huge", "Huge", "protect", "leavevmode", "thanks",
-    "orcid", "color", "pagecolor", "pagestyle", "thispagestyle", "bfseries", "mdseries", "itshape",
-    "scshape", "ttfamily", "rmfamily", "sffamily", "LARGE", "scriptsize", "tiny", "selectfont", "hfill",
-    "vfill", "phantom", "hphantom", "vphantom", "addcontentsline", "addtocontents", "markboth",
-    "markright", "bibliographystyle", "pagenumbering", "setcounter", "addtocounter", "stepcounter",
-    "refstepcounter", "newlength", "setlength", "addtolength", "settowidth", "setlist", "graphicspath",
-    "captionsetup", "hypersetup", "usetikzlibrary", "tikzset", "pgfplotsset", "definecolor", "colorlet",
-    "linespread", "sloppy", "fussy", "allowdisplaybreaks", "numberwithin", "makeatletter", "makeatother",
-    "frenchspacing", "nonfrenchspacing", "indent", "par", "ignorespaces", "unskip", "strut", "quad",
-    "qquad", "newblock", "hline", "toprule", "midrule", "bottomrule", "rule", "specialrule", "marginpar",
-    ",", ";", ":", "!", " ",
+    "label",
+    "index",
+    "vspace",
+    "hspace",
+    "smallskip",
+    "medskip",
+    "bigskip",
+    "noindent",
+    "clearpage",
+    "newpage",
+    "pagebreak",
+    "linebreak",
+    "newline",
+    "centering",
+    "raggedright",
+    "raggedleft",
+    "small",
+    "footnotesize",
+    "normalsize",
+    "large",
+    "Large",
+    "huge",
+    "Huge",
+    "protect",
+    "leavevmode",
+    "thanks",
+    "orcid",
+    "color",
+    "pagecolor",
+    "pagestyle",
+    "thispagestyle",
+    "bfseries",
+    "mdseries",
+    "itshape",
+    "scshape",
+    "ttfamily",
+    "rmfamily",
+    "sffamily",
+    "LARGE",
+    "scriptsize",
+    "tiny",
+    "selectfont",
+    "hfill",
+    "vfill",
+    "phantom",
+    "hphantom",
+    "vphantom",
+    "addcontentsline",
+    "addtocontents",
+    "markboth",
+    "markright",
+    "bibliographystyle",
+    "pagenumbering",
+    "setcounter",
+    "addtocounter",
+    "stepcounter",
+    "refstepcounter",
+    "newlength",
+    "setlength",
+    "addtolength",
+    "settowidth",
+    "setlist",
+    "graphicspath",
+    "captionsetup",
+    "hypersetup",
+    "usetikzlibrary",
+    "tikzset",
+    "pgfplotsset",
+    "definecolor",
+    "colorlet",
+    "linespread",
+    "sloppy",
+    "fussy",
+    "allowdisplaybreaks",
+    "numberwithin",
+    "makeatletter",
+    "makeatother",
+    "frenchspacing",
+    "nonfrenchspacing",
+    "indent",
+    "par",
+    "ignorespaces",
+    "unskip",
+    "strut",
+    "quad",
+    "qquad",
+    "newblock",
+    "hline",
+    "toprule",
+    "midrule",
+    "bottomrule",
+    "rule",
+    "specialrule",
+    "marginpar",
+    ",",
+    ";",
+    ":",
+    "!",
+    " ",
 ];
 
 pub fn normalize_path(path: &str) -> String {
@@ -413,22 +670,44 @@ pub fn title_case(value: &str) -> String {
 pub fn today_label() -> String {
     let (year, month, day) = today_parts();
     let months = [
-        "January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-        "November", "December",
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
     ];
-    format!("{} {}, {}", months[(month as usize).saturating_sub(1).min(11)], day, year)
+    format!(
+        "{} {}, {}",
+        months[(month as usize).saturating_sub(1).min(11)],
+        day,
+        year
+    )
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm"))]
 fn today_parts() -> (i32, u32, u32) {
     let date = js_sys::Date::new_0();
-    (date.get_full_year() as i32, date.get_month() + 1, date.get_date())
+    (
+        date.get_full_year() as i32,
+        date.get_month() + 1,
+        date.get_date(),
+    )
 }
 
 #[cfg(not(all(target_arch = "wasm32", feature = "wasm")))]
 fn today_parts() -> (i32, u32, u32) {
     use std::time::{SystemTime, UNIX_EPOCH};
-    let secs = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
     civil_from_days((secs / 86400) as i64)
 }
 
@@ -450,17 +729,28 @@ fn civil_from_days(days: i64) -> (i32, u32, u32) {
 pub fn safe_href(value: &str) -> Option<String> {
     let href = value.trim();
     let lower = href.to_ascii_lowercase();
-    if lower.starts_with("https:") || lower.starts_with("http:") || lower.starts_with("mailto:") || href.starts_with('#') {
+    if lower.starts_with("https:")
+        || lower.starts_with("http:")
+        || lower.starts_with("mailto:")
+        || href.starts_with('#')
+    {
         Some(href.to_string())
     } else {
         None
     }
 }
 
-
 pub fn theorem_envs() -> HashSet<&'static str> {
     [
-        "theorem", "lemma", "proposition", "corollary", "definition", "remark", "example", "claim", "proof",
+        "theorem",
+        "lemma",
+        "proposition",
+        "corollary",
+        "definition",
+        "remark",
+        "example",
+        "claim",
+        "proof",
         "conjecture",
     ]
     .into_iter()

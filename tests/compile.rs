@@ -1,4 +1,7 @@
-use heron_tex::{block_plain_text, compile_store, flatten_inlines, parse_pretty_document, BlockKind, MemoryStore, PrettyInline, PrettySource, ProjectStore};
+use heron_tex::{
+    block_plain_text, compile_store, flatten_inlines, parse_pretty_document, BlockKind,
+    MemoryStore, PrettyInline, PrettySource, ProjectStore,
+};
 
 const ARTICLE: &str = r#"\documentclass{article}
 \title{Heron fixture article}
@@ -63,15 +66,24 @@ Math & rendered \\
 "#
                 .into(),
             },
-            PrettySource { path: "note.tex".into(), content: "Included files stay part of the same compile.\n".into() },
+            PrettySource {
+                path: "note.tex".into(),
+                content: "Included files stay part of the same compile.\n".into(),
+            },
         ],
         &[],
     );
     assert_eq!(doc.title, "A readable TeX draft");
-    let prose = doc.blocks.iter().map(block_plain_text).collect::<Vec<_>>().join(" ");
+    let prose = doc
+        .blocks
+        .iter()
+        .map(block_plain_text)
+        .collect::<Vec<_>>()
+        .join(" ");
     assert!(prose.contains("Included files stay part of the same compile"));
     assert!(prose.contains("[1]"));
-    assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Math && flatten_inlines(item.inlines.as_deref().unwrap_or(&[])).contains("E = mc^2")));
+    assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Math
+        && flatten_inlines(item.inlines.as_deref().unwrap_or(&[])).contains("E = mc^2")));
     assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Table));
     assert!(!prose.contains("begin{center}"));
 }
@@ -81,15 +93,29 @@ fn reads_title_abstract_sections_math_and_citations() {
     let doc = parse_pretty_document(
         "main.tex",
         &[
-            PrettySource { path: "main.tex".into(), content: ARTICLE.into() },
-            PrettySource { path: "extra.tex".into(), content: "Included appendix note.\n".into() },
+            PrettySource {
+                path: "main.tex".into(),
+                content: ARTICLE.into(),
+            },
+            PrettySource {
+                path: "extra.tex".into(),
+                content: "Included appendix note.\n".into(),
+            },
         ],
         &[],
     );
     assert_eq!(doc.title, "Heron fixture article");
     assert!(doc.outline.iter().any(|item| item.title == "Introduction"));
-    assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Abstract));
-    let prose = doc.blocks.iter().map(block_plain_text).collect::<Vec<_>>().join(" ");
+    assert!(doc
+        .blocks
+        .iter()
+        .any(|item| item.kind == BlockKind::Abstract));
+    let prose = doc
+        .blocks
+        .iter()
+        .map(block_plain_text)
+        .collect::<Vec<_>>()
+        .join(" ");
     assert!(prose.contains("source of truth"));
     assert!(prose.contains("Included appendix note"));
     assert!(prose.contains("the compiled page"));
@@ -134,12 +160,36 @@ Alpha & 1\\
         }],
         &["figures/plot.png".into()],
     );
-    let prose = doc.blocks.iter().map(block_plain_text).collect::<Vec<_>>().join(" ");
+    let prose = doc
+        .blocks
+        .iter()
+        .map(block_plain_text)
+        .collect::<Vec<_>>()
+        .join(" ");
     assert!(prose.contains("[1]"));
     assert!(prose.contains("Figure 1"));
-    assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Figure && item.graphics.as_ref().and_then(|g| g.first()).map(|g| g.path.as_str()) == Some("figures/plot.png")));
-    assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Bibliography && item.entries.as_ref().and_then(|e| e.first()).map(|e| e.key.as_str()) == Some("heron")));
-    let cite = doc.blocks.iter().flat_map(|item| item.inlines.clone().unwrap_or_default()).find(|item| matches!(item, PrettyInline::Cite { .. }));
+    assert!(doc.blocks.iter().any(|item| item.kind == BlockKind::Figure
+        && item
+            .graphics
+            .as_ref()
+            .and_then(|g| g.first())
+            .map(|g| g.path.as_str())
+            == Some("figures/plot.png")));
+    assert!(doc
+        .blocks
+        .iter()
+        .any(|item| item.kind == BlockKind::Bibliography
+            && item
+                .entries
+                .as_ref()
+                .and_then(|e| e.first())
+                .map(|e| e.key.as_str())
+                == Some("heron")));
+    let cite = doc
+        .blocks
+        .iter()
+        .flat_map(|item| item.inlines.clone().unwrap_or_default())
+        .find(|item| matches!(item, PrettyInline::Cite { .. }));
     match cite {
         Some(PrettyInline::Cite { keys, .. }) => assert_eq!(keys, vec!["heron".to_string()]),
         _ => panic!("missing cite"),
@@ -151,12 +201,22 @@ fn keeps_source_line_numbers_and_include_origins() {
     let doc = parse_pretty_document(
         "main.tex",
         &[
-            PrettySource { path: "main.tex".into(), content: ARTICLE.into() },
-            PrettySource { path: "extra.tex".into(), content: "Included appendix note.\n".into() },
+            PrettySource {
+                path: "main.tex".into(),
+                content: ARTICLE.into(),
+            },
+            PrettySource {
+                path: "extra.tex".into(),
+                content: "Included appendix note.\n".into(),
+            },
         ],
         &[],
     );
-    let heading = doc.blocks.iter().find(|item| item.kind == BlockKind::Heading).expect("heading");
+    let heading = doc
+        .blocks
+        .iter()
+        .find(|item| item.kind == BlockKind::Heading)
+        .expect("heading");
     assert_eq!(heading.line_start, 9);
     assert_eq!(heading.source_path, "main.tex");
     let included = parse_pretty_document(
@@ -164,13 +224,22 @@ fn keeps_source_line_numbers_and_include_origins() {
         &[
             PrettySource {
                 path: "main.tex".into(),
-                content: "\\documentclass{article}\n\\begin{document}\n\\input{extra}\n\\end{document}\n".into(),
+                content:
+                    "\\documentclass{article}\n\\begin{document}\n\\input{extra}\n\\end{document}\n"
+                        .into(),
             },
-            PrettySource { path: "extra.tex".into(), content: "Included note for editing.\n".into() },
+            PrettySource {
+                path: "extra.tex".into(),
+                content: "Included note for editing.\n".into(),
+            },
         ],
         &[],
     );
-    let paragraph = included.blocks.iter().find(|item| item.kind == BlockKind::Paragraph).expect("included paragraph");
+    let paragraph = included
+        .blocks
+        .iter()
+        .find(|item| item.kind == BlockKind::Paragraph)
+        .expect("included paragraph");
     assert_eq!(paragraph.source_path, "extra.tex");
     assert_eq!(paragraph.line_start, 1);
 }
@@ -178,11 +247,20 @@ fn keeps_source_line_numbers_and_include_origins() {
 #[test]
 fn compiles_from_memory_store_as_s3_stand_in() {
     let mut store = MemoryStore::new();
-    store.insert("papers/demo/main.tex", ARTICLE.replace("\\input{extra}", "\\input{extra}").into_bytes());
-    store.insert("papers/demo/extra.tex", b"Included appendix note.\n".to_vec());
+    store.insert("papers/demo/main.tex", ARTICLE.as_bytes().to_vec());
+    store.insert(
+        "papers/demo/extra.tex",
+        b"Included appendix note.\n".to_vec(),
+    );
     let mut project = MemoryStore::new();
-    project.insert("main.tex", store.read_bytes("papers/demo/main.tex").unwrap());
-    project.insert("extra.tex", store.read_bytes("papers/demo/extra.tex").unwrap());
+    project.insert(
+        "main.tex",
+        store.read_bytes("papers/demo/main.tex").unwrap(),
+    );
+    project.insert(
+        "extra.tex",
+        store.read_bytes("papers/demo/extra.tex").unwrap(),
+    );
     let doc = compile_store(&project, "main.tex").unwrap();
     assert_eq!(doc.title, "Heron fixture article");
 }

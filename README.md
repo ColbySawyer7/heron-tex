@@ -1,5 +1,8 @@
 # heron-tex
 
+[![CI](https://github.com/ColbySawyer7/heron-tex/actions/workflows/ci.yml/badge.svg)](https://github.com/ColbySawyer7/heron-tex/actions/workflows/ci.yml)
+[![Release](https://github.com/ColbySawyer7/heron-tex/actions/workflows/release.yml/badge.svg)](https://github.com/ColbySawyer7/heron-tex/actions/workflows/release.yml)
+
 Apache-2.0 licensed TeX compiler that turns a manuscript into a readable structured draft. S3-compatible storage is a first-class project source, including Amazon S3 and Cloudflare R2.
 
 The compiled PDF remains the typeset record. This crate drafts the paper: macros, includes, math, figures, tables, citations, and bibliographies become a document model you can render on the web.
@@ -69,6 +72,10 @@ wasm-pack build --release --target web -- --no-default-features --features wasm
 ```
 
 `parse_pretty_document_json` returns the same draft document the native compiler emits.
+
+## CI and releases
+
+GitHub Actions runs format, Clippy, tests, MSRV, and the WASM build on every push and pull request. Tag `vX.Y.Z` to cut a GitHub Release with CLI binaries and the WASM package. Set the `CARGO_REGISTRY_TOKEN` repository secret to publish that tag to crates.io.
 
 ## License
 

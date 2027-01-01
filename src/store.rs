@@ -1,7 +1,7 @@
 use crate::error::{Error, Result};
+use crate::model::PrettyDocument;
 use crate::model::PrettySource;
 use crate::parse::parse_pretty_document;
-use crate::model::PrettyDocument;
 use crate::scan::normalize_path;
 use std::collections::BTreeMap;
 use std::fs;
@@ -27,7 +27,8 @@ impl MemoryStore {
     }
 
     pub fn insert(&mut self, path: impl Into<String>, bytes: impl Into<Vec<u8>>) {
-        self.files.insert(normalize_path(&path.into()), bytes.into());
+        self.files
+            .insert(normalize_path(&path.into()), bytes.into());
     }
 
     pub fn from_sources(files: &[PrettySource]) -> Self {
@@ -45,7 +46,10 @@ impl ProjectStore for MemoryStore {
     }
 
     fn read_bytes(&self, path: &str) -> Result<Vec<u8>> {
-        self.files.get(&normalize_path(path)).cloned().ok_or_else(|| Error::MissingFile(path.to_string()))
+        self.files
+            .get(&normalize_path(path))
+            .cloned()
+            .ok_or_else(|| Error::MissingFile(path.to_string()))
     }
 }
 
@@ -97,7 +101,10 @@ pub fn load_project(store: &dyn ProjectStore) -> Result<(Vec<PrettySource>, Vec<
     let mut assets = Vec::new();
     for path in paths {
         if is_text_source(&path) {
-            files.push(PrettySource { path: path.clone(), content: store.read_text(&path)? });
+            files.push(PrettySource {
+                path: path.clone(),
+                content: store.read_text(&path)?,
+            });
         } else {
             assets.push(path);
         }
@@ -115,5 +122,11 @@ pub fn compile_store(store: &dyn ProjectStore, entrypoint: &str) -> Result<Prett
 
 pub fn is_text_source(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
-    lower.ends_with(".tex") || lower.ends_with(".ltx") || lower.ends_with(".sty") || lower.ends_with(".cls") || lower.ends_with(".bbl") || lower.ends_with(".bib") || lower.ends_with(".txt")
+    lower.ends_with(".tex")
+        || lower.ends_with(".ltx")
+        || lower.ends_with(".sty")
+        || lower.ends_with(".cls")
+        || lower.ends_with(".bbl")
+        || lower.ends_with(".bib")
+        || lower.ends_with(".txt")
 }

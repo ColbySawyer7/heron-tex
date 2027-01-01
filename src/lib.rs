@@ -19,8 +19,8 @@ mod wasm;
 
 pub use error::{Error, Result};
 pub use model::{
-    block_plain_text, flatten_inlines, BibEntry, BlockKind, GraphicKind, InlineStyle, OutlineItem, PrettyBlock,
-    PrettyDocument, PrettyFootnote, PrettyGraphic, PrettyInline, PrettySource,
+    block_plain_text, flatten_inlines, BibEntry, BlockKind, GraphicKind, InlineStyle, OutlineItem,
+    PrettyBlock, PrettyDocument, PrettyFootnote, PrettyGraphic, PrettyInline, PrettySource,
 };
 pub use parse::{detect_columns, parse_pretty_document, resolve_graphic_path};
 pub use store::{compile_store, load_project, FsStore, MemoryStore, ProjectStore};

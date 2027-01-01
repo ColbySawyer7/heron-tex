@@ -9,8 +9,13 @@ pub struct PrettySource {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum PrettyInline {
-    Text { text: String },
-    Style { style: InlineStyle, children: Vec<PrettyInline> },
+    Text {
+        text: String,
+    },
+    Style {
+        style: InlineStyle,
+        children: Vec<PrettyInline>,
+    },
     Cite {
         text: String,
         keys: Vec<String>,
@@ -25,13 +30,18 @@ pub enum PrettyInline {
         #[serde(skip_serializing_if = "Option::is_none")]
         command: Option<String>,
     },
-    Link { href: String, children: Vec<PrettyInline> },
+    Link {
+        href: String,
+        children: Vec<PrettyInline>,
+    },
     Math {
         tex: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         display: Option<bool>,
     },
-    Footnote { n: usize },
+    Footnote {
+        n: usize,
+    },
     Break,
 }
 
@@ -152,7 +162,12 @@ pub struct SourceOrigin {
 }
 
 impl PrettyBlock {
-    pub fn new(kind: BlockKind, source_path: impl Into<String>, line_start: usize, line_end: usize) -> Self {
+    pub fn new(
+        kind: BlockKind,
+        source_path: impl Into<String>,
+        line_start: usize,
+        line_end: usize,
+    ) -> Self {
         let source_path = source_path.into();
         Self {
             id: format!("{:?}-{source_path}-{line_start}-{line_end}", kind).to_lowercase(),
@@ -180,8 +195,12 @@ pub fn flatten_inlines(inlines: &[PrettyInline]) -> String {
     let mut out = String::new();
     for item in inlines {
         match item {
-            PrettyInline::Text { text } | PrettyInline::Cite { text, .. } | PrettyInline::Ref { text, .. } => out.push_str(text),
-            PrettyInline::Style { children, .. } | PrettyInline::Link { children, .. } => out.push_str(&flatten_inlines(children)),
+            PrettyInline::Text { text }
+            | PrettyInline::Cite { text, .. }
+            | PrettyInline::Ref { text, .. } => out.push_str(text),
+            PrettyInline::Style { children, .. } | PrettyInline::Link { children, .. } => {
+                out.push_str(&flatten_inlines(children))
+            }
             PrettyInline::Math { tex, .. } => out.push_str(tex),
             PrettyInline::Footnote { n } => out.push_str(&n.to_string()),
             PrettyInline::Break => out.push(' '),
@@ -192,17 +211,30 @@ pub fn flatten_inlines(inlines: &[PrettyInline]) -> String {
 
 pub fn block_plain_text(block: &PrettyBlock) -> String {
     if let Some(items) = &block.items {
-        return items.iter().map(|item| flatten_inlines(item)).collect::<Vec<_>>().join(" ");
+        return items
+            .iter()
+            .map(|item| flatten_inlines(item))
+            .collect::<Vec<_>>()
+            .join(" ");
     }
     if let Some(rows) = &block.rows {
         return rows
             .iter()
-            .map(|row| row.iter().map(|cell| flatten_inlines(cell)).collect::<Vec<_>>().join(" "))
+            .map(|row| {
+                row.iter()
+                    .map(|cell| flatten_inlines(cell))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            })
             .collect::<Vec<_>>()
             .join(" ");
     }
     if let Some(entries) = &block.entries {
-        return entries.iter().map(|item| flatten_inlines(&item.inlines)).collect::<Vec<_>>().join(" ");
+        return entries
+            .iter()
+            .map(|item| flatten_inlines(&item.inlines))
+            .collect::<Vec<_>>()
+            .join(" ");
     }
     let mut parts = Vec::new();
     if let Some(lead) = &block.lead {

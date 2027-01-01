@@ -2,7 +2,7 @@
 name = "heron-tex"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.88"
 license = "Apache-2.0"
 authors = ["Softshell"]
 description = "A TeX compiler that drafts readable papers from local files or S3-compatible storage."
@@ -40,6 +40,20 @@ console_error_panic_hook = { version = "0.1", optional = true }
 name = "heron-tex"
 path = "src/bin/heron-tex.rs"
 required-features = ["cli"]
+
+[[example]]
+name = "files"
+path = "examples/files.rs"
+
+[[example]]
+name = "s3"
+path = "examples/s3.rs"
+required-features = ["s3"]
+
+[[test]]
+name = "s3"
+path = "tests/s3.rs"
+required-features = ["s3"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

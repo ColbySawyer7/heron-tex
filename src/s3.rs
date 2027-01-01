@@ -32,7 +32,9 @@ impl S3Project {
 
     /// Parse `s3://bucket/prefix` or `s3://bucket`.
     pub fn from_uri(uri: &str) -> Result<Self> {
-        let rest = uri.strip_prefix("s3://").ok_or_else(|| Error::Message("S3 URI must start with s3://".into()))?;
+        let rest = uri
+            .strip_prefix("s3://")
+            .ok_or_else(|| Error::Message("S3 URI must start with s3://".into()))?;
         let (bucket, prefix) = rest.split_once('/').unwrap_or((rest, ""));
         if bucket.is_empty() {
             return Err(Error::Message("S3 URI is missing a bucket".into()));
@@ -62,7 +64,8 @@ impl S3Project {
             self.endpoint.clone(),
             env_value("AWS_ENDPOINT_URL"),
             env_value("R2_ENDPOINT"),
-            env_value("R2_ACCOUNT_ID").map(|account| format!("https://{account}.r2.cloudflarestorage.com")),
+            env_value("R2_ACCOUNT_ID")
+                .map(|account| format!("https://{account}.r2.cloudflarestorage.com")),
         ])
     }
 
@@ -131,7 +134,11 @@ impl ProjectStore for S3Store {
         let store = self.store.clone();
         let prefix = self.prefix.clone();
         block_on(async move {
-            let prefix_path = if prefix.is_empty() { None } else { Some(ObjectPath::from(prefix.trim_end_matches('/'))) };
+            let prefix_path = if prefix.is_empty() {
+                None
+            } else {
+                Some(ObjectPath::from(prefix.trim_end_matches('/')))
+            };
             let mut stream = store.list(prefix_path.as_ref());
             let mut paths = Vec::new();
             while let Some(meta) = stream.try_next().await? {
@@ -142,7 +149,9 @@ impl ProjectStore for S3Store {
                 let relative = if prefix.is_empty() {
                     normalize_path(&key)
                 } else {
-                    key.strip_prefix(&prefix).map(normalize_path).unwrap_or_else(|| normalize_path(&key))
+                    key.strip_prefix(&prefix)
+                        .map(normalize_path)
+                        .unwrap_or_else(|| normalize_path(&key))
                 };
                 if !relative.is_empty() {
                     paths.push(relative);
@@ -173,7 +182,10 @@ fn normalize_prefix(prefix: &str) -> String {
 }
 
 fn env_value(name: &str) -> Option<String> {
-    std::env::var(name).ok().map(|value| value.trim().to_string()).filter(|value| !value.is_empty())
+    std::env::var(name)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
 }
 
 fn first_nonempty<const N: usize>(values: [Option<String>; N]) -> Option<String> {
@@ -183,7 +195,12 @@ fn first_nonempty<const N: usize>(values: [Option<String>; N]) -> Option<String>
 fn block_on<T: Send>(future: impl std::future::Future<Output = Result<T>> + Send) -> Result<T> {
     std::thread::scope(|scope| {
         scope
-            .spawn(|| tokio::runtime::Builder::new_current_thread().enable_all().build()?.block_on(future))
+            .spawn(|| {
+                tokio::runtime::Builder::new_current_thread()
+                    .enable_all()
+                    .build()?
+                    .block_on(future)
+            })
             .join()
             .map_err(|_| Error::Message("S3 worker thread panicked".into()))?
     })

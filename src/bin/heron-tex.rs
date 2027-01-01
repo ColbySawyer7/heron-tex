@@ -5,7 +5,10 @@ use heron_tex::{compile_s3, compile_store, FsStore, S3Project};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "heron-tex", about = "Compile TeX into a readable draft from disk or S3")]
+#[command(
+    name = "heron-tex",
+    about = "Compile TeX into a readable draft from disk or S3"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -63,7 +66,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut project = if let Some(uri) = uri {
                 S3Project::from_uri(&uri)?
             } else {
-                S3Project::new(bucket.ok_or("pass --bucket or --uri s3://bucket/prefix")?, prefix)
+                S3Project::new(
+                    bucket.ok_or("pass --bucket or --uri s3://bucket/prefix")?,
+                    prefix,
+                )
             };
             if let Some(account) = r2_account {
                 project = project.with_r2_account(account);

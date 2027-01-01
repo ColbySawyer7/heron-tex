@@ -11,7 +11,10 @@ A readable draft.
 "#;
     let doc = parse_pretty_document(
         "main.tex",
-        &[PrettySource { path: "main.tex".into(), content: source.into() }],
+        &[PrettySource {
+            path: "main.tex".into(),
+            content: source.into(),
+        }],
         &[],
     );
     println!("{}", doc.title);
